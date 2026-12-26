@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#c2410c">
+  <meta name="description" content="Pick ingredients you have at home and get ranked Indian meal ideas offline.">
+  <title>KitchenMate — Indian Meal Suggester</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="synonyms.js" defer></script>
+  <script src="recipes.js" defer></script>
+  <script src="quality-check.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">KM</span>
+        <div>
+          <h1 class="site-title">KitchenMate</h1>
+          <p class="site-subtitle">Pick what is in your kitchen and get Indian meal ideas right away.</p>
+        </div>
+      </div>
+      <div class="staples-banner" aria-label="Always available pantry staples">
+        <span class="staples-label">Always assumed at home:</span>
+        <span class="staples-items">Salt • Oil • Water • Turmeric • Chilli Powder</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="site-nav" aria-label="Primary">
+    <div class="container nav-inner" id="main-nav-group">
+      <button type="button" class="nav-tab" data-screen="meals" aria-pressed="true">
+        🍲 Pantry &amp; Meals
+      </button>
+      <button type="button" class="nav-tab" data-screen="my-recipes" aria-pressed="false">
+        📖 My Recipes <span id="nav-my-recipes-badge" class="nav-badge">0</span>
+      </button>
+      <button type="button" class="nav-tab" data-screen="planner" aria-pressed="false">
+        📅 Planner <span id="nav-planner-badge" class="nav-badge">0</span>
+      </button>
+      <button type="button" class="nav-tab" data-screen="shopping" aria-pressed="false">
+        🛒 Shopping <span id="nav-shopping-badge" class="nav-badge">0</span>
+      </button>
+      <button type="button" class="nav-tab" data-screen="settings" aria-pressed="false">
+        ⚙️ Settings
+      </button>
+    </div>
+  </nav>
+
+  <main id="main-content" class="container main-layout" tabindex="-1">
+    <div id="storage-warning" class="notice-banner" role="status" aria-live="polite" hidden></div>
+
+    <!-- Screen 1: Pantry & Meals -->
+    <div id="screen-meals" class="screen-panel">
+
+    <!-- Section 1: Ingredients -->
+    <section class="card-panel" aria-labelledby="ingredients-heading">
+      <div class="panel-header">
+        <div>
+          <h2 id="ingredients-heading">1. What ingredients do you have?</h2>
+          <p class="panel-desc">Tap the ingredients you have at home, or add your own below.</p>
+        </div>
+        <div class="panel-actions">
+          <span id="selected-count" class="count-pill" aria-live="polite">0 selected</span>
+          <button type="button" id="clear-ingredients-btn" class="btn-secondary btn-small">Clear all</button>
+        </div>
+      </div>
+
+      <form id="custom-ingredient-form" class="custom-form" novalidate>
+        <div class="custom-field">
+          <label for="custom-ingredient-input" class="field-label">
+            Add an ingredient <span class="label-hint">(supports synonyms like thayir, kathirikai, karivepillai)</span>
+          </label>
+          <div class="custom-input-row">
+            <input
+              type="text"
+              id="custom-ingredient-input"
+              name="customIngredient"
+              placeholder="e.g. Tomato, Methi, Thayir"
+              maxlength="40"
+              enterkeyhint="done"
+              autocomplete="off"
+              aria-describedby="custom-ingredient-feedback"
+            >
+            <button type="submit" class="btn-accent">Add</button>
+          </div>
+
+          <div class="optional-fields-row">
+            <div class="optional-field">
+              <label for="custom-qty-input" class="sub-field-label">Quantity (optional)</label>
+              <input
+                type="text"
+                id="custom-qty-input"
+                name="customQuantity"
+                placeholder="e.g. 2 or 500 g"
+                maxlength="25"
+                autocomplete="off"
+              >
+            </div>
+            <div class="optional-field">
+              <label for="custom-expiry-input" class="sub-field-label">Expiry date (optional)</label>
+              <input
+                type="date"
+                id="custom-expiry-input"
+                name="customExpiry"
+              >
+            </div>
+          </div>
+
+          <p id="custom-ingredient-feedback" class="field-feedback" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+
+      <div id="undo-banner" class="undo-banner" role="status" aria-live="polite" hidden>
+        <span id="undo-message"></span>
+        <button type="button" id="undo-remove-btn" class="btn-secondary btn-small">Undo</button>
+      </div>
+
+      <div class="pantry-toolbar">
+        <div class="toolbar-field toolbar-search">
+          <label for="pantry-search-input" class="sub-field-label">Search pantry &amp; ingredients</label>
+          <input
+            type="search"
+            id="pantry-search-input"
+            placeholder="Search e.g. brinjal, kathirikai, rice..."
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="none"
+            spellcheck="false"
+          >
+        </div>
+        <div class="toolbar-field toolbar-sort">
+          <label for="pantry-sort-select" class="sub-field-label">Sort pantry</label>
+          <select id="pantry-sort-select">
+            <option value="recent">Recently added</option>
+            <option value="expiry">Expiring soonest</option>
+            <option value="az">A to Z</option>
+          </select>
+        </div>
+      </div>
+
+      <p id="pantry-empty-state" class="empty-state pantry-empty" hidden>
+        Your pantry basket is empty right now — tap any ingredients below or add your own above to get personalized meal matches.
+      </p>
+
+      <div id="expired-section" class="alert-box expired-box" hidden>
+        <div class="alert-box-header">
+          <h3 class="alert-box-title">Expired items</h3>
+          <span id="expired-count" class="badge badge-expired">0 expired</span>
+        </div>
+        <div id="expired-list" class="pantry-cards"></div>
+      </div>
+
+      <div id="use-soon-section" class="alert-box use-soon-box" hidden>
+        <div class="alert-box-header">
+          <h3 class="alert-box-title">Use soon (expires within 3 days)</h3>
+          <span id="use-soon-count" class="badge badge-use-soon">0 soon</span>
+        </div>
+        <div id="use-soon-list" class="pantry-cards"></div>
+      </div>
+
+      <div id="active-pantry-section" class="active-pantry-wrap" hidden>
+        <h3 class="group-title">My Pantry</h3>
+        <div id="active-pantry-list" class="pantry-cards"></div>
+      </div>
+
+      <div id="custom-ingredients-wrap" class="ingredient-group" hidden>
+        <h3 class="group-title">Your Added Ingredients</h3>
+        <div id="custom-ingredients-list" class="chip-grid"></div>
+      </div>
+
+      <div id="ingredient-groups" class="ingredient-groups"></div>
+    </section>
+
+    <!-- Section 2: Filters & Suggest CTA -->
+    <section class="card-panel filters-panel" aria-labelledby="filters-heading">
+      <h2 id="filters-heading">2. Filter &amp; get meal ideas</h2>
+
+      <div class="filters-grid">
+        <div class="filter-block">
+          <span id="meal-filter-label" class="filter-label">Meal type</span>
+          <div id="meal-filter-group" class="pill-group" role="group" aria-labelledby="meal-filter-label">
+            <button type="button" class="filter-pill" data-meal="All" aria-pressed="true">All Meals</button>
+            <button type="button" class="filter-pill" data-meal="Breakfast" aria-pressed="false">Breakfast</button>
+            <button type="button" class="filter-pill" data-meal="Lunch" aria-pressed="false">Lunch</button>
+            <button type="button" class="filter-pill" data-meal="Snack" aria-pressed="false">Snack</button>
+            <button type="button" class="filter-pill" data-meal="Dinner" aria-pressed="false">Dinner</button>
+          </div>
+        </div>
+
+        <div class="filter-block">
+          <span id="diet-filter-label" class="filter-label">Diet preference</span>
+          <div id="diet-filter-group" class="pill-group" role="group" aria-labelledby="diet-filter-label">
+            <button type="button" class="filter-pill" data-diet="All" aria-pressed="true">All</button>
+            <button type="button" class="filter-pill" data-diet="Veg" aria-pressed="false">Veg</button>
+            <button type="button" class="filter-pill" data-diet="Egg" aria-pressed="false">Egg</button>
+            <button type="button" class="filter-pill" data-diet="Non-veg" aria-pressed="false">Non-veg</button>
+          </div>
+        </div>
+
+        <div class="filter-block">
+          <span id="time-filter-label" class="filter-label">Cooking time</span>
+          <div id="time-filter-group" class="pill-group" role="group" aria-labelledby="time-filter-label">
+            <button type="button" class="filter-pill" data-time="any" aria-pressed="true">Any time</button>
+            <button type="button" class="filter-pill" data-time="under15" aria-pressed="false">Under 15 min</button>
+            <button type="button" class="filter-pill" data-time="under30" aria-pressed="false">Under 30 min</button>
+          </div>
+        </div>
+
+        <div class="filter-block">
+          <span id="spice-filter-label" class="filter-label">Spice level</span>
+          <div id="spice-filter-group" class="pill-group" role="group" aria-labelledby="spice-filter-label">
+            <button type="button" class="filter-pill" data-spice="any" aria-pressed="true">Any spice</button>
+            <button type="button" class="filter-pill" data-spice="mild" aria-pressed="false">Mild</button>
+            <button type="button" class="filter-pill" data-spice="medium" aria-pressed="false">Medium</button>
+            <button type="button" class="filter-pill" data-spice="spicy" aria-pressed="false">Spicy</button>
+          </div>
+        </div>
+
+        <div class="filter-block">
+          <span id="tag-filter-label" class="filter-label">Dish style / tag</span>
+          <div id="tag-filter-group" class="pill-group" role="group" aria-labelledby="tag-filter-label">
+            <button type="button" class="filter-pill" data-tag="any" aria-pressed="true">Any</button>
+            <button type="button" class="filter-pill" data-tag="quick" aria-pressed="false">Quick</button>
+            <button type="button" class="filter-pill" data-tag="leftover" aria-pressed="false">Leftover</button>
+            <button type="button" class="filter-pill" data-tag="healthy" aria-pressed="false">Healthy</button>
+            <button type="button" class="filter-pill" data-tag="festival" aria-pressed="false">Festival</button>
+            <button type="button" class="filter-pill" data-tag="tamil-nadu" aria-pressed="false">Tamil Nadu</button>
+          </div>
+        </div>
+
+        <div class="filter-block">
+          <label for="recipe-search-input" class="filter-label">Find a recipe by name or Tamil name</label>
+          <input
+            type="search"
+            id="recipe-search-input"
+            class="recipe-search-input"
+            placeholder="e.g. Pongal, Thayir, Avial, சர்க்கரை, Egg..."
+            autocomplete="off"
+          >
+        </div>
+      </div>
+
+      <div class="suggest-cta-row">
+        <button type="button" id="suggest-btn" class="btn-primary btn-suggest">
+          Suggest Meals
+        </button>
+        <button type="button" id="surprise-btn" class="btn-accent btn-surprise">
+          🎲 Surprise me
+        </button>
+        <p id="suggest-hint" class="suggest-hint">Suggests 3 to 5 ranked dishes, or picks a random 60%+ match.</p>
+      </div>
+    </section>
+
+    <!-- Section 3: Suggested Recipes -->
+    <section id="suggestions-section" class="card-panel suggestions-panel" aria-labelledby="suggestions-heading">
+      <div class="panel-header">
+        <div>
+          <h2 id="suggestions-heading">Suggested Meals</h2>
+          <p id="suggestions-status" class="panel-desc" role="status" aria-live="polite">
+            Tap your ingredients above and press <strong>Suggest Meals</strong> to see ideas.
+          </p>
+        </div>
+      </div>
+      <div id="recipes-results" class="recipes-grid"></div>
+    </section>
+
+    <!-- Section 4: Favourites & Cooked Today History -->
+    <section class="saved-grid" aria-label="Saved meals and cooking history">
+      <div class="card-panel" aria-labelledby="favourites-heading">
+        <div class="panel-header">
+          <div>
+            <h2 id="favourites-heading">Favourites</h2>
+            <p class="panel-desc">Dishes you saved for quick access.</p>
+          </div>
+          <span id="favourites-count" class="count-pill">0 saved</span>
+        </div>
+        <div id="favourites-list" class="saved-list"></div>
+      </div>
+
+      <div class="card-panel" aria-labelledby="history-heading">
+        <div class="panel-header">
+          <div>
+            <h2 id="history-heading">Cooked Today &amp; History</h2>
+            <p class="panel-desc">Meals you marked as cooked.</p>
+          </div>
+          <div class="panel-actions">
+            <span id="history-count" class="count-pill">0 logged</span>
+            <button type="button" id="clear-history-btn" class="btn-secondary btn-small">Clear</button>
+          </div>
+        </div>
+        <div id="history-list" class="saved-list"></div>
+      </div>
+    </section>
+    </div>
+
+    <!-- Screen 1B: My Recipes -->
+    <div id="screen-my-recipes" class="screen-panel" hidden>
+      <section class="card-panel" aria-labelledby="add-recipe-heading">
+        <div class="panel-header">
+          <div>
+            <h2 id="add-recipe-heading">Add My Own Recipe</h2>
+            <p class="panel-desc">Create custom recipes that work in suggestions, planner, shopping list, servings scaling, and cook mode.</p>
+          </div>
+        </div>
+
+        <form id="user-recipe-form" class="user-recipe-form" novalidate>
+          <div class="optional-fields-row">
+            <div class="optional-field" style="flex: 2 1 220px;">
+              <label for="ur-name-input" class="sub-field-label">Recipe name *</label>
+              <input type="text" id="ur-name-input" maxlength="60" placeholder="e.g. Amma's Rasam">
+            </div>
+            <div class="optional-field" style="flex: 1 1 180px;">
+              <label for="ur-tamil-input" class="sub-field-label">Tamil name (optional)</label>
+              <input type="text" id="ur-tamil-input" maxlength="60" placeholder="e.g. அம்மா ரசம்">
+            </div>
+            <div class="optional-field" style="flex: 0 1 110px;">
+              <label for="ur-emoji-input" class="sub-field-label">Emoji</label>
+              <input type="text" id="ur-emoji-input" maxlength="6" value="🍲">
+            </div>
+          </div>
+
+          <div class="optional-fields-row">
+            <div class="optional-field">
+              <label for="ur-diet-select" class="sub-field-label">Diet</label>
+              <select id="ur-diet-select">
+                <option value="Veg">Veg</option>
+                <option value="Egg">Egg</option>
+                <option value="Non-veg">Non-veg</option>
+              </select>
+            </div>
+            <div class="optional-field">
+              <label for="ur-spice-select" class="sub-field-label">Spice level</label>
+              <select id="ur-spice-select">
+                <option value="mild">Mild</option>
+                <option value="medium" selected>Medium</option>
+                <option value="spicy">Spicy</option>
+              </select>
+            </div>
+            <div class="optional-field">
+              <label for="ur-time-input" class="sub-field-label">Time (mins)</label>
+              <input type="number" id="ur-time-input" min="1" max="300" value="20">
+            </div>
+            <div class="optional-field">
+              <label for="ur-servings-select" class="sub-field-label">Base servings</label>
+              <select id="ur-servings-select">
+                <option value="1">1</option>
+                <option value="2" selected>2</option>
+                <option value="4">4</option>
+                <option value="6">6</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="ur-check-row">
+            <fieldset class="ur-fieldset">
+              <legend class="sub-field-label">Meal types</legend>
+              <div class="ur-checkboxes" id="ur-meal-checks">
+                <label class="ur-check-pill"><input type="checkbox" value="Breakfast"> Breakfast</label>
+                <label class="ur-check-pill"><input type="checkbox" value="Lunch" checked> Lunch</label>
+                <label class="ur-check-pill"><input type="checkbox" value="Snack"> Snack</label>
+                <label class="ur-check-pill"><input type="checkbox" value="Dinner"> Dinner</label>
+              </div>
+            </fieldset>
+
+            <fieldset class="ur-fieldset">
+              <legend class="sub-field-label">Tags (optional)</legend>
+              <div class="ur-checkboxes" id="ur-tag-checks">
+                <label class="ur-check-pill"><input type="checkbox" value="quick"> Quick</label>
+                <label class="ur-check-pill"><input type="checkbox" value="leftover"> Leftover</label>
+                <label class="ur-check-pill"><input type="checkbox" value="healthy"> Healthy</label>
+                <label class="ur-check-pill"><input type="checkbox" value="festival"> Festival</label>
+                <label class="ur-check-pill"><input type="checkbox" value="tamil-nadu"> Tamil Nadu</label>
+              </div>
+            </fieldset>
+          </div>
+
+          <div class="ur-builder-section">
+            <div class="hidden-dishes-header">
+              <span class="sub-field-label">Ingredients *</span>
+              <button type="button" id="ur-add-ing-btn" class="btn-secondary btn-small">+ Add ingredient row</button>
+            </div>
+            <div id="ur-ingredients-rows" class="ur-rows"></div>
+          </div>
+
+          <div class="ur-builder-section">
+            <div class="hidden-dishes-header">
+              <span class="sub-field-label">Steps *</span>
+              <button type="button" id="ur-add-step-btn" class="btn-secondary btn-small">+ Add step row</button>
+            </div>
+            <div id="ur-steps-rows" class="ur-rows"></div>
+          </div>
+
+          <div class="backup-actions">
+            <button type="submit" id="ur-submit-btn" class="btn-primary btn-small">Save Recipe</button>
+            <button type="button" id="ur-cancel-edit-btn" class="btn-secondary btn-small" hidden>Cancel edit</button>
+          </div>
+          <p id="ur-form-feedback" class="field-feedback" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="card-panel" aria-labelledby="my-recipes-list-heading">
+        <div class="panel-header">
+          <div>
+            <h2 id="my-recipes-list-heading">My Saved Recipes</h2>
+            <p class="panel-desc">Your personal recipes saved in this browser.</p>
+          </div>
+          <span id="my-recipes-count" class="count-pill">0 recipes</span>
+        </div>
+        <div id="user-recipes-list" class="saved-list"></div>
+      </section>
+    </div>
+
+    <!-- Screen 2: Weekly Meal Planner -->
+    <section id="screen-planner" class="screen-panel card-panel" aria-labelledby="planner-heading" hidden>
+      <div class="panel-header">
+        <div>
+          <h2 id="planner-heading">Weekly Meal Planner</h2>
+          <p class="panel-desc">Plan the next 7 days across Breakfast, Lunch, Snack, and Dinner.</p>
+        </div>
+        <div class="panel-actions">
+          <button type="button" id="auto-plan-btn" class="btn-primary btn-small">✨ Plan my week for me</button>
+          <button type="button" id="clear-plan-btn" class="btn-secondary btn-small">Clear week</button>
+        </div>
+      </div>
+      <p id="planner-feedback" class="field-feedback" role="status" aria-live="polite"></p>
+      <div id="planner-grid" class="planner-grid"></div>
+    </section>
+
+    <!-- Screen 3: Shopping List -->
+    <section id="screen-shopping" class="screen-panel card-panel" aria-labelledby="shopping-heading" hidden>
+      <div class="panel-header">
+        <div>
+          <h2 id="shopping-heading">Shopping List</h2>
+          <p class="panel-desc">Automatically built from missing ingredients in your weekly plan (deduplicated with synonyms).</p>
+        </div>
+        <div class="panel-actions no-print">
+          <span id="shopping-count" class="count-pill">0 items</span>
+          <button type="button" id="copy-shopping-btn" class="btn-accent btn-small">📋 Copy list</button>
+          <button type="button" id="print-shopping-btn" class="btn-secondary btn-small">🖨️ Print</button>
+          <button type="button" id="clear-bought-btn" class="btn-secondary btn-small">Clear ticked</button>
+        </div>
+      </div>
+
+      <form id="manual-shopping-form" class="custom-form no-print" novalidate>
+        <div class="optional-fields-row">
+          <div class="optional-field" style="flex: 2 1 190px;">
+            <label for="manual-shopping-input" class="sub-field-label">Add your own item</label>
+            <input
+              type="text"
+              id="manual-shopping-input"
+              placeholder="e.g. Coconut oil, Napkins, Idli batter"
+              maxlength="50"
+              autocomplete="off"
+            >
+          </div>
+          <div class="optional-field">
+            <label for="manual-shopping-qty" class="sub-field-label">Quantity (optional)</label>
+            <input
+              type="text"
+              id="manual-shopping-qty"
+              placeholder="e.g. 1 L or 2 packs"
+              maxlength="25"
+              autocomplete="off"
+            >
+          </div>
+          <div class="optional-field">
+            <label for="manual-shopping-category" class="sub-field-label">Section</label>
+            <select id="manual-shopping-category">
+              <option value="Vegetables">Vegetables</option>
+              <option value="Grains & Pulses">Grains &amp; Pulses</option>
+              <option value="Dairy & Eggs">Dairy &amp; Eggs</option>
+              <option value="Spices">Spices</option>
+              <option value="Others" selected>Others</option>
+            </select>
+          </div>
+          <div class="optional-field" style="flex: 0 0 auto; justify-content: flex-end;">
+            <button type="submit" class="btn-accent">Add item</button>
+          </div>
+        </div>
+      </form>
+
+      <p id="shopping-feedback" class="field-feedback no-print" role="status" aria-live="polite"></p>
+      <div id="shopping-groups" class="shopping-groups"></div>
+    </section>
+
+    <!-- Screen 4: Settings & Backup -->
+    <div id="screen-settings" class="screen-panel" hidden>
+    <!-- Section 5: Settings, Hidden Dishes & Backup -->
+    <section class="card-panel backup-panel" aria-labelledby="backup-heading">
+      <div class="panel-header">
+        <div>
+          <h2 id="backup-heading">Settings &amp; Backup</h2>
+          <p id="backup-version-label" class="panel-desc">Saved locally in this browser (Data version 4).</p>
+        </div>
+      </div>
+
+      <div class="hidden-dishes-block">
+        <div class="hidden-dishes-header">
+          <h3 class="group-title">Hidden Dishes</h3>
+          <span id="hidden-count" class="count-pill">0 hidden</span>
+        </div>
+        <div id="hidden-dishes-list" class="saved-list"></div>
+      </div>
+
+      <div class="backup-actions">
+        <button type="button" id="export-data-btn" class="btn-secondary">Export my data</button>
+        <button type="button" id="import-data-btn" class="btn-secondary">Import data</button>
+        <input
+          type="file"
+          id="import-file-input"
+          accept=".json,application/json"
+          class="visually-hidden"
+          tabindex="-1"
+          aria-hidden="true"
+        >
+        <button type="button" id="reset-app-btn" class="btn-danger">Reset app</button>
+      </div>
+      <p id="backup-feedback" class="field-feedback" role="status" aria-live="polite"></p>
+
+      <details class="dev-details">
+        <summary class="dev-summary">Developer Tools: Recipe Quality Check</summary>
+        <div class="dev-body">
+          <p class="panel-desc">Checks every built-in recipe for unique IDs, required fields, non-empty steps/ingredients, valid diet &amp; spice levels, quantities, and recognised ingredient names.</p>
+          <button type="button" id="run-quality-check-btn" class="btn-secondary btn-small">Run Quality Check</button>
+          <pre id="quality-report-output" class="quality-report" hidden></pre>
+        </div>
+      </details>
+    </section>
+    </div>
+  </main>
+
+  <datalist id="known-ingredients-datalist"></datalist>
+
+  <dialog id="cook-mode-dialog" class="confirm-dialog picker-dialog" aria-labelledby="cook-mode-title">
+    <div class="confirm-dialog-body">
+      <div class="panel-header" style="margin-block-end: 0;">
+        <div>
+          <h2 id="cook-mode-title">Cooking Mode</h2>
+          <p id="cook-mode-subtitle" class="panel-desc"></p>
+        </div>
+        <button type="button" id="cook-mode-close-btn" class="btn-secondary btn-small">Close</button>
+      </div>
+
+      <div id="cook-mode-step-box" class="cook-step-box">
+        <div id="cook-mode-progress" class="badge badge-meal">Step 1 of 1</div>
+        <p id="cook-mode-step-text" class="cook-step-text"></p>
+        <div id="cook-mode-timer-area" class="cook-timer-area" hidden>
+          <span id="cook-mode-timer-display" class="cook-timer-display">00:00</span>
+          <button type="button" id="cook-mode-timer-toggle" class="btn-accent btn-small">Start timer</button>
+          <button type="button" id="cook-mode-timer-reset" class="btn-secondary btn-small">Reset</button>
+        </div>
+      </div>
+
+      <div class="confirm-dialog-actions" style="justify-content: space-between;">
+        <button type="button" id="cook-mode-prev-btn" class="btn-secondary">← Previous</button>
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+          <button type="button" id="cook-mode-next-btn" class="btn-primary btn-small">Next step →</button>
+          <button type="button" id="cook-mode-finish-btn" class="btn-cooked" hidden>✓ Finish &amp; Cooked this</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="planner-picker-dialog" class="confirm-dialog picker-dialog" aria-labelledby="picker-dialog-title">
+    <div class="confirm-dialog-body">
+      <div class="panel-header" style="margin-block-end: 0;">
+        <div>
+          <h2 id="picker-dialog-title">Assign Dish</h2>
+          <p id="picker-dialog-subtitle" class="panel-desc"></p>
+        </div>
+        <button type="button" id="picker-close-btn" class="btn-secondary btn-small">Close</button>
+      </div>
+
+      <div class="picker-controls">
+        <div class="pill-group" id="picker-source-tabs" role="group" aria-label="Dish source">
+          <button type="button" class="filter-pill" data-picker-source="suggestions" aria-pressed="true">Suggestions</button>
+          <button type="button" class="filter-pill" data-picker-source="favourites" aria-pressed="false">Favourites</button>
+          <button type="button" class="filter-pill" data-picker-source="all" aria-pressed="false">Search all</button>
+        </div>
+        <div class="optional-fields-row">
+          <div class="optional-field" style="flex: 2 1 180px;">
+            <label for="picker-search-input" class="sub-field-label">Search dish name</label>
+            <input type="search" id="picker-search-input" placeholder="e.g. Sambar, Dosa, Egg...">
+          </div>
+          <div class="optional-field">
+            <label for="picker-servings-select" class="sub-field-label">Servings</label>
+            <select id="picker-servings-select">
+              <option value="1">1 serving</option>
+              <option value="2" selected>2 servings</option>
+              <option value="4">4 servings</option>
+              <option value="6">6 servings</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="picker-dish-list" class="picker-dish-list"></div>
+    </div>
+  </dialog>
+
+  <dialog id="move-slot-dialog" class="confirm-dialog" aria-labelledby="move-dialog-title">
+    <div class="confirm-dialog-body">
+      <h2 id="move-dialog-title">Move Planned Dish</h2>
+      <p id="move-dialog-desc" class="panel-desc"></p>
+      <div class="optional-fields-row">
+        <div class="optional-field">
+          <label for="move-day-select" class="sub-field-label">Day</label>
+          <select id="move-day-select"></select>
+        </div>
+        <div class="optional-field">
+          <label for="move-meal-select" class="sub-field-label">Meal slot</label>
+          <select id="move-meal-select">
+            <option value="Breakfast">Breakfast</option>
+            <option value="Lunch">Lunch</option>
+            <option value="Snack">Snack</option>
+            <option value="Dinner">Dinner</option>
+          </select>
+        </div>
+      </div>
+      <div class="confirm-dialog-actions">
+        <button type="button" id="move-cancel-btn" class="btn-secondary">Cancel</button>
+        <button type="button" id="move-confirm-btn" class="btn-primary btn-small">Move here</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="bought-pantry-dialog" class="confirm-dialog" aria-labelledby="bought-dialog-title" aria-describedby="bought-dialog-desc">
+    <div class="confirm-dialog-body">
+      <h2 id="bought-dialog-title">Add to your pantry?</h2>
+      <p id="bought-dialog-desc"></p>
+      <div class="optional-fields-row">
+        <div class="optional-field">
+          <label for="bought-qty-input" class="sub-field-label">Quantity (optional)</label>
+          <input type="text" id="bought-qty-input" maxlength="25" placeholder="e.g. 500 g">
+        </div>
+        <div class="optional-field">
+          <label for="bought-expiry-input" class="sub-field-label">Expiry date (optional)</label>
+          <input type="date" id="bought-expiry-input">
+        </div>
+      </div>
+      <div class="confirm-dialog-actions">
+        <button type="button" id="bought-skip-btn" class="btn-secondary">Just tick off</button>
+        <button type="button" id="bought-add-btn" class="btn-cooked">Add to pantry</button>
+      </div>
+    </div>
+  </dialog>
+
+  <input
+    type="file"
+    id="recipe-photo-input"
+    accept="image/*"
+    class="visually-hidden"
+    tabindex="-1"
+    aria-hidden="true"
+  >
+
+  <dialog id="cooked-dialog" class="confirm-dialog" aria-labelledby="cooked-dialog-title" aria-describedby="cooked-dialog-desc">
+    <div class="confirm-dialog-body">
+      <h2 id="cooked-dialog-title">Cooked! Update your pantry?</h2>
+      <p id="cooked-dialog-desc">Untick any ingredients you still have left at home:</p>
+      <div id="cooked-ingredients-checklist" class="checklist-box"></div>
+      <div class="confirm-dialog-actions">
+        <button type="button" id="cooked-keep-btn" class="btn-secondary">Keep all</button>
+        <button type="button" id="cooked-deduct-btn" class="btn-cooked">Remove ticked items</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="reset-dialog" class="confirm-dialog" aria-labelledby="reset-dialog-title" aria-describedby="reset-dialog-desc">
+    <div class="confirm-dialog-body">
+      <h2 id="reset-dialog-title">Reset KitchenMate?</h2>
+      <p id="reset-dialog-desc">
+        This will clear all selected ingredients, custom ingredients, filters, favourites, and cooking history saved in this browser.
+      </p>
+      <div class="confirm-dialog-actions">
+        <button type="button" id="reset-cancel-btn" class="btn-secondary">Cancel</button>
+        <button type="button" id="reset-confirm-btn" class="btn-danger">Yes, reset app</button>
+      </div>
+    </div>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>KitchenMate • 100% offline plain HTML, CSS &amp; JavaScript • Your selections stay saved in this browser.</p>
+    </div>
+  </footer>
+</body>
+</html>

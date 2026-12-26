@@ -1,0 +1,96 @@
+# Local Dish Pictures (`images/`)
+
+Drop your own food photos into this folder to display them automatically on KitchenMate dish cards, Favourites, Planner, and History.
+
+## Rules
+- **File format:** `.jpg` (recommended, e.g. `sambar.jpg`)
+- **File name:** Use the exact recipe `id` from `recipes.js` + `.jpg`
+- **No photo added?** KitchenMate automatically shows a large food emoji on a soft coloured background—no broken image icons ever appear.
+- **Custom uploads:** Photos you attach with the **"Add photo"** button inside the app are saved in browser storage and take priority over files in this folder.
+
+## Recipe File Names (`.jpg`)
+- `sambar.jpg` — South Indian Sambar
+- `tomato-rasam.jpg` — Tomato Rasam
+- `masala-dosa.jpg` — Crispy Masala Dosa
+- `soft-idli.jpg` — Soft Steamed Idli
+- `rava-upma.jpg` — Rava Upma
+- `lemon-rice.jpg` — Lemon Rice (Chitranna)
+- `curd-rice.jpg` — Curd Rice (Thayir Sadam)
+- `potato-poriyal.jpg` — Potato Poriyal
+- `cabbage-poriyal.jpg` — Cabbage Coconut Poriyal
+- `ven-pongal.jpg` — Ghee Ven Pongal
+- `kanda-poha.jpg` — Kanda Poha (Onion Poha)
+- `dal-tadka.jpg` — Homestyle Dal Tadka
+- `aloo-gobi.jpg` — Aloo Gobi Masala
+- `palak-paneer.jpg` — Palak Paneer
+- `paneer-butter-masala.jpg` — Paneer Butter Masala
+- `bhindi-fry.jpg` — Crispy Bhindi Fry
+- `brinjal-gothsu.jpg` — Brinjal Gothsu (Kathirikai)
+- `veg-pulao.jpg` — Aromatic Vegetable Pulao
+- `tomato-rice.jpg` — South Indian Tomato Rice
+- `moong-dal-khichdi.jpg` — Comfort Moong Dal Khichdi
+- `medu-vada.jpg` — Crispy Medu Vada
+- `onion-pakoda.jpg` — Crispy Onion Pakoda
+- `chana-sundal.jpg` — Beach-Style Masala Sundal
+- `bread-upma.jpg` — Quick Bread Upma
+- `aloo-paratha.jpg` — Stuffed Aloo Paratha
+- `egg-curry.jpg` — South Indian Egg Curry
+- `nadan-egg-roast.jpg` — Kerala Nadan Egg Roast
+- `egg-bhurji.jpg` — Masala Egg Bhurji
+- `egg-fried-rice.jpg` — Street-Style Egg Fried Rice
+- `egg-dosa.jpg` — Street-Style Egg Dosa
+- `masala-egg-toast.jpg` — Indian Masala Egg Toast
+- `egg-bonda.jpg` — Crispy Egg Bonda
+- `chicken-curry.jpg` — Homestyle Indian Chicken Curry
+- `chicken-chettinad.jpg` — Chicken Chettinad
+- `chicken-65.jpg` — Crispy Chicken 65
+- `fish-curry.jpg` — South Indian Fish Curry (Meen Kuzhambu)
+- `crispy-fish-fry.jpg` — Tawa Fish Fry
+- `kari-dosa.jpg` — Madurai Kari Dosa (Chicken Dosa)
+- `chicken-keema-paratha.jpg` — Chicken Keema Paratha
+- `pepper-chicken-fry.jpg` — South Indian Pepper Chicken Fry
+- `sakkarai-pongal.jpg` — Sakkarai Pongal (Sweet Pongal)
+- `chow-chow-kootu.jpg` — Chow Chow Kootu
+- `beans-poriyal.jpg` — Beans Coconut Poriyal
+- `beetroot-poriyal.jpg` — Beetroot Coconut Poriyal
+- `vatha-kuzhambu.jpg` — Poondu Vatha Kuzhambu
+- `mor-kuzhambu.jpg` — Mor Kuzhambu (Spiced Buttermilk Curry)
+- `keerai-masiyal.jpg` — Keerai Masiyal (Tamil Spinach Mash)
+- `idiyappam.jpg` — Soft Idiyappam (String Hoppers)
+- `appam-coconut-milk.jpg` — Lacy Appam with Coconut Milk
+- `kuzhi-paniyaram.jpg` — Masala Kuzhi Paniyaram
+- `coconut-rice.jpg` — Coconut Rice (Thengai Sadam)
+- `puliyodarai.jpg` — Puliyodarai (Temple Tamarind Rice)
+- `thakkali-kurma.jpg` — Thakkali Kurma (Tomato Kurma)
+- `murungai-sambar.jpg` — Murungai Drumstick Sambar
+- `paruppu-usili.jpg` — Beans Paruppu Usili
+- `avial.jpg` — Traditional Avial
+- `pepper-garlic-rasam.jpg` — Milagu Poondu Rasam (Pepper Garlic Rasam)
+- `lemon-rasam.jpg` — Elumichai Rasam (Lemon Rasam)
+- `adai-avial.jpg` — Crispy Multi-Dal Adai
+- `paal-payasam.jpg` — Rice Milk Payasam
+- `bread-omelette.jpg` — Street-Style Bread Omelette
+- `instant-semiya-upma.jpg` — Instant Semiya Upma (Vermicelli Upma)
+- `veg-chutney-sandwich.jpg` — Mumbai-Style Vegetable Sandwich
+- `masala-noodles.jpg` — Indian Masala Vegetable Noodles
+- `fruit-nut-bowl.jpg` — Spiced Fruit & Nut Curd Bowl
+- `besan-chilla.jpg` — Instant Besan Chilla
+- `quick-paneer-bhurji.jpg` — 10-Minute Paneer Bhurji
+- `leftover-veg-fried-rice.jpg` — Leftover Rice Veg Fried Rice
+- `chapati-noodles.jpg` — Tawa Chapati Noodles
+- `idli-upma.jpg` — Podimas Idli Upma
+- `garlic-pepper-leftover-rice.jpg` — Quick Garlic Pepper Leftover Rice
+- `leftover-jeera-lemon-rice.jpg` — Quick Jeera Lemon Leftover Rice
+- `egg-biryani.jpg` — South Indian Egg Biryani
+- `chettinad-egg-masala.jpg` — Chettinad Egg Masala
+- `egg-appam.jpg` — Kerala Style Egg Appam
+- `south-indian-chicken-sukka.jpg` — South Indian Chicken Sukka
+- `chicken-biryani.jpg` — Homestyle Chicken Biryani
+- `pepper-egg-fry.jpg` — Boiled Egg Pepper Fry
+- `prawns-tawa-masala.jpg` — Spicy Prawns Tawa Roast
+- `mixed-veg-clear-soup.jpg` — Comforting Vegetable Pepper Soup
+- `crispy-ragi-dosa.jpg` — Instant Crispy Ragi Dosa
+- `sprouts-sundal-salad.jpg` — Moong Sprouts Sundal Salad
+- `oats-veg-khichdi.jpg` — Light Oats Vegetable Khichdi
+- `lauki-moong-dal.jpg` — Bottle Gourd (Sorakkai) Moong Dal
+- `garlic-spinach-soup.jpg` — Keerai Pepper Soup
